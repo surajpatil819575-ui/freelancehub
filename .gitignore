@@ -1,0 +1,21 @@
+﻿# Java / Maven / Eclipse
+target/
+.mvn/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.log
+.settings/
+.classpath
+.project
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+
+# IDEs / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
