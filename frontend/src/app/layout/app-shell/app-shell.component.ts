@@ -32,6 +32,7 @@ import { ToastContainerComponent } from '../../shared/components/toast-container
               <nav class="main-nav">
                 <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">Dashboard</a>
                 <a routerLink="/projects" routerLinkActive="active" class="nav-link">Projects</a>
+                <a routerLink="/in-progress" routerLinkActive="active" class="nav-link">In progress</a>
                 <a routerLink="/talent" routerLinkActive="active" class="nav-link">Talent</a>
                 @if (auth.isFreelancer()) {
                   <a routerLink="/my-bids" routerLinkActive="active" class="nav-link">My Bids</a>

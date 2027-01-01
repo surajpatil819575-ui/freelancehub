@@ -20,7 +20,7 @@ public class MilestoneController {
 
   @GetMapping("/api/projects/{projectId}/milestones")
   public List<MilestoneResponse> byProject(@PathVariable Long projectId) {
-    return milestoneService.byProject(projectId);
+    return milestoneService.byProject(currentUser.get(), projectId);
   }
 
   @PostMapping("/api/projects/{projectId}/milestones")
