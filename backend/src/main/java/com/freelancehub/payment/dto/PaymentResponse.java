@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 public record PaymentResponse(
-    Long id, Long projectId, Long milestoneId, Long companyId, Long freelancerId,
+    Long id, Long projectId, Long milestoneId, String milestoneStatus, Long companyId, Long freelancerId,
     BigDecimal amount, String status, Instant createdAt, Instant releasedAt
 ) {
 }

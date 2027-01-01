@@ -5,6 +5,7 @@ import com.freelancehub.project.ProjectAccess;
 import com.freelancehub.common.ApiException;
 import com.freelancehub.milestone.Milestone;
 import com.freelancehub.milestone.MilestoneRepository;
+import com.freelancehub.milestone.MilestoneStatus;
 import com.freelancehub.notification.NotificationService;
 import com.freelancehub.notification.NotificationType;
 import com.freelancehub.payment.dto.CreatePaymentRequest;
@@ -46,6 +47,9 @@ public class PaymentService {
     if (milestone != null && !milestone.getProject().getId().equals(project.getId())) {
       throw ApiException.badRequest("Milestone does not belong to this project");
     }
+    if (milestone != null && paymentRepository.existsByMilestoneIdAndStatusNot(milestone.getId(), PaymentStatus.REFUNDED)) {
+      throw ApiException.badRequest("This milestone is already funded");
+    }
     Payment payment = new Payment();
     payment.setProject(project);
     payment.setMilestone(milestone);
@@ -64,6 +68,9 @@ public class PaymentService {
     projectAccess.requireOwnerOrAdmin(payment.getProject(), requester);
     if (payment.getStatus() != PaymentStatus.HELD_IN_ESCROW) {
       throw ApiException.badRequest("Only escrowed payments can be released");
+    }
+    if (payment.getMilestone() != null && payment.getMilestone().getStatus() != MilestoneStatus.APPROVED) {
+      throw ApiException.badRequest("Approve the milestone before releasing payment");
     }
     payment.setStatus(PaymentStatus.RELEASED);
     payment.setReleasedAt(Instant.now());
@@ -118,6 +125,7 @@ public class PaymentService {
   private PaymentResponse toResponse(Payment p) {
     return new PaymentResponse(
         p.getId(), p.getProject().getId(), p.getMilestone() != null ? p.getMilestone().getId() : null,
+        p.getMilestone() != null ? p.getMilestone().getStatus().name() : null,
         p.getCompany().getId(), p.getFreelancer().getId(), p.getAmount(), p.getStatus().name(),
         p.getCreatedAt(), p.getReleasedAt()
     );

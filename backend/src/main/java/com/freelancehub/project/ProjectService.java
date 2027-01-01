@@ -18,6 +18,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProjectService {
 
+  private final ProjectAccess projectAccess;
   private final ProjectRepository projectRepository;
   private final UserRepository userRepository;
   private final BidRepository bidRepository;
@@ -121,6 +122,18 @@ public class ProjectService {
       throw ApiException.forbidden("You do not own this project");
     }
     return project;
+  }
+
+  /** Awarded work where the user is the owning company or the hired freelancer. */
+  @org.springframework.transaction.annotation.Transactional(readOnly = true)
+  public List<ProjectResponse> mine(com.freelancehub.user.User user) {
+    var working = java.util.EnumSet.of(ProjectStatus.AWARDED, ProjectStatus.IN_PROGRESS,
+        ProjectStatus.COMPLETED, ProjectStatus.DISPUTED);
+    return projectRepository.findAll().stream()
+        .filter(p -> working.contains(p.getStatus()))
+        .filter(p -> projectAccess.isOwner(p, user) || projectAccess.isAcceptedFreelancer(p, user))
+        .map(this::toResponse)
+        .toList();
   }
 
   public ProjectResponse toResponse(Project p) {

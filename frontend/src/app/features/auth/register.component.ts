@@ -87,20 +87,30 @@ import { Role } from '../../core/models/auth.model';
       .auth-card {
         width: 100%;
         max-width: 470px;
-        padding: 30px;
+        padding: var(--space-8);
+      }
+      @media (max-width: 520px) {
+        .auth-card { padding: var(--space-5); }
       }
       .role-switch {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 10px;
       }
+      @media (max-width: 440px) {
+        .role-switch { grid-template-columns: 1fr; }
+      }
       .role-opt {
-        padding: 12px;
-        border-radius: 12px;
+        padding: var(--space-3);
+        border-radius: var(--radius-lg);
         border: 1px solid var(--border-subtle);
         background: var(--bg-elevated);
         color: var(--text-primary);
         text-align: left;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+      }
+      .role-opt:hover {
+        border-color: var(--border-strong);
       }
       .role-opt.active {
         border-color: var(--brand-primary);

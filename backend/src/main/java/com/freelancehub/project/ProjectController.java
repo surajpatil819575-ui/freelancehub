@@ -31,6 +31,11 @@ public class ProjectController {
     return projectService.search(status, category, search, minBudget, maxBudget);
   }
 
+  @GetMapping("/mine")
+  public List<ProjectResponse> mine() {
+    return projectService.mine(currentUser.get());
+  }
+
   @GetMapping("/{id}")
   public ProjectResponse get(@PathVariable Long id) {
     return projectService.getById(id);

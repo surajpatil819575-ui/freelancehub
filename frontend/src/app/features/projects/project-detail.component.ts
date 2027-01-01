@@ -151,18 +151,26 @@ type DetailTab = 'bids' | 'scores' | 'milestones' | 'escrow' | 'reviews';
           </div>
         </div>
 
+        @if (!workspace && acceptedBid() && isParticipantOrAdmin()) {
+          <a class="btn btn-primary mb-3" [routerLink]="['/in-progress', project()!.id]">Open milestones and payments</a>
+        }
+
         <!-- Tabs Navigation -->
         <div class="tab-bar mb-4">
+          @if (!workspace) {
           <button class="tab-btn" [class.active]="activeTab() === 'bids'" (click)="activeTab.set('bids')">
             Bids ({{ bids().length }})
           </button>
           <button class="tab-btn" [class.active]="activeTab() === 'scores'" (click)="activeTab.set('scores')">
             Weighted Score Matrix
           </button>
+          }
+          @if (workspace) {
           <button class="tab-btn" [class.active]="activeTab() === 'milestones'" (click)="activeTab.set('milestones')">
             Milestones ({{ milestones().length }})
           </button>
-          @if (isParticipantOrAdmin()) {
+          }
+          @if (workspace && isParticipantOrAdmin()) {
             <button class="tab-btn" [class.active]="activeTab() === 'escrow'" (click)="activeTab.set('escrow')">
               Escrow &amp; Payments ({{ payments().length }})
             </button>
@@ -435,9 +443,17 @@ type DetailTab = 'bids' | 'scores' | 'milestones' | 'escrow' | 'reviews';
                           <td>
                             @if ((isOwner() || auth.isAdmin()) && pay.status === 'HELD_IN_ESCROW') {
                               <div class="flex-wrap">
-                                <button class="btn btn-mint btn-sm" (click)="releasePayment(pay.id)">Release</button>
+                                <button
+                                  class="btn btn-mint btn-sm"
+                                  [disabled]="!canReleasePayment(pay)"
+                                  [title]="!canReleasePayment(pay) ? 'Approve the milestone before releasing payment' : ''"
+                                  (click)="releasePayment(pay.id)"
+                                >Release</button>
                                 <button class="btn btn-danger btn-sm" (click)="refundPayment(pay.id)">Refund</button>
                               </div>
+                              @if (!canReleasePayment(pay)) {
+                                <div class="text-xs text-amber mt-1">Approve the milestone before releasing payment</div>
+                              }
                             } @else {
                               <span class="text-xs text-muted font-mono">—</span>
                             }
@@ -681,6 +697,8 @@ export class ProjectDetailComponent implements OnInit {
   readonly disputeOpen = signal(false);
   disputeReason = '';
 
+  readonly workspace = !!this.route.snapshot.data['workspace'];
+
   readonly acceptedBid = computed(() => this.bids().find((b) => b.status === 'ACCEPTED') || null);
   readonly isOwner = computed(() => {
     const p = this.project();
@@ -705,6 +723,7 @@ export class ProjectDetailComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    if (this.workspace) this.activeTab.set('milestones');
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.loadAll(id);
   }
@@ -716,7 +735,6 @@ export class ProjectDetailComponent implements OnInit {
         this.project.set(p);
         this.loading.set(false);
         this.loadBids(projectId);
-        this.loadMilestones(projectId);
         this.loadReviews(projectId);
       },
       error: () => this.loading.set(false),
@@ -727,9 +745,13 @@ export class ProjectDetailComponent implements OnInit {
     this.bidService.byProject(projectId).subscribe({
       next: (list) => {
         this.bids.set(list);
-        if (this.isParticipantOrAdmin()) {
-          this.loadPayments(projectId);
+        if (!this.workspace) return;
+        if (!this.isParticipantOrAdmin()) {
+          this.router.navigate(['/projects', projectId]);
+          return;
         }
+        this.loadMilestones(projectId);
+        this.loadPayments(projectId);
       },
     });
     this.bidService.scores(projectId).subscribe({ next: (s) => this.scores.set(s), error: () => {} });
@@ -805,7 +827,7 @@ export class ProjectDetailComponent implements OnInit {
   acceptBid(bidId: number): void {
     this.bidService.accept(bidId).subscribe(() => {
       this.toast.success('Bid Accepted & Project Awarded!');
-      this.loadAll(this.project()!.id);
+      this.router.navigate(['/in-progress', this.project()!.id]);
     });
   }
 
@@ -831,6 +853,9 @@ export class ProjectDetailComponent implements OnInit {
     this.milestoneService.updateStatus(id, status).subscribe(() => {
       this.toast.success('Milestone Updated', status);
       this.loadMilestones(this.project()!.id);
+      if (status === 'APPROVED') {
+        this.loadPayments(this.project()!.id);
+      }
     });
   }
 
@@ -872,9 +897,13 @@ export class ProjectDetailComponent implements OnInit {
       });
   }
 
+  canReleasePayment(pay: PaymentResponse): boolean {
+    return !pay.milestoneId || pay.milestoneStatus === 'APPROVED';
+  }
+
   releasePayment(id: number): void {
     this.paymentService.release(id).subscribe(() => {
-      this.toast.success('Payment Released', 'Funds transferred to developer.');
+      this.toast.success('Payment Released', 'Payment marked as released (demo).');
       this.loadPayments(this.project()!.id);
     });
   }

@@ -16,14 +16,14 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
     <div class="page-container">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Escrow &amp; Payments Ledger</h1>
-          <p class="page-subtitle">Transparent milestone escrow deposits, releases, and refunds.</p>
+          <h1 class="page-title">Escrow (demo) &amp; Payments Ledger</h1>
+          <p class="page-subtitle">Simulated milestone escrow (demo) deposits, releases, and refunds. No real money is moved.</p>
         </div>
       </div>
 
       <div class="grid-3 mb-4">
         <div class="bento-card">
-          <span class="font-mono text-xs text-muted">HELD IN ESCROW</span>
+          <span class="font-mono text-xs text-muted">HELD IN ESCROW (DEMO)</span>
           <div class="font-mono fw-700 text-cyan mt-1" style="font-size: 1.75rem;">{{ heldTotal() | currency }}</div>
         </div>
         <div class="bento-card">
@@ -41,8 +41,8 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
       } @else if (payments().length === 0) {
         <app-empty-state
           glyph="$"
-          title="No escrow transactions yet"
-          description="Fund milestone escrow inside an awarded project to see ledger entries here."
+          title="No escrow (demo) transactions yet"
+          description="Simulate funding milestone escrow (demo) inside an awarded project to see ledger entries here."
         />
       } @else {
         <div class="table-wrap">
@@ -70,9 +70,17 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
                   <td>
                     @if ((auth.isCompany() || auth.isAdmin()) && p.status === 'HELD_IN_ESCROW') {
                       <div class="flex-wrap">
-                        <button class="btn btn-mint btn-sm" (click)="release(p.id)">Release</button>
+                        <button
+                          class="btn btn-mint btn-sm"
+                          [disabled]="!canRelease(p)"
+                          [title]="!canRelease(p) ? 'Approve the milestone before releasing payment' : ''"
+                          (click)="release(p.id)"
+                        >Release</button>
                         <button class="btn btn-danger btn-sm" (click)="refund(p.id)">Refund</button>
                       </div>
+                      @if (!canRelease(p)) {
+                        <div class="text-xs text-amber mt-1">Approve the milestone before releasing payment</div>
+                      }
                     } @else {
                       <span class="text-xs text-muted font-mono">—</span>
                     }
@@ -121,6 +129,10 @@ export class PaymentsLedgerComponent implements OnInit {
     } else {
       this.loading.set(false);
     }
+  }
+
+  canRelease(p: PaymentResponse): boolean {
+    return !p.milestoneId || p.milestoneStatus === 'APPROVED';
   }
 
   release(id: number): void {

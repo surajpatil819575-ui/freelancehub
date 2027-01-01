@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { ToastService } from '../../core/services/toast.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -15,7 +16,7 @@ import { ToastService } from '../../core/services/toast.service';
         <div class="auth-head">
           <span class="tech-pill">AUTHENTICATION</span>
           <h1 class="mt-3">Sign in to FreelanceHub</h1>
-          <p class="text-secondary text-sm mt-1">Access projects, bids, milestones, escrow &amp; messaging.</p>
+          <p class="text-secondary text-sm mt-1">Access projects, bids, milestones, escrow (demo) &amp; messaging.</p>
         </div>
 
         <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
@@ -34,15 +35,17 @@ import { ToastService } from '../../core/services/toast.service';
           </button>
         </form>
 
-        <div class="demo-strip mt-4">
-          <div class="text-xs font-mono text-muted mb-2">QUICK FILL DEMO ACCOUNTS (password123)</div>
-          <div class="flex-wrap">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="fill('nimbus@freelancehub.dev')">Company</button>
-            <button type="button" class="btn btn-secondary btn-sm" (click)="fill('aiko@freelancehub.dev')">Aiko (Dev)</button>
-            <button type="button" class="btn btn-secondary btn-sm" (click)="fill('diego@freelancehub.dev')">Diego (Dev)</button>
-            <button type="button" class="btn btn-secondary btn-sm" (click)="fill('admin@freelancehub.dev')">Admin</button>
+        @if (!isProduction) {
+          <div class="demo-strip mt-4">
+            <div class="text-xs font-mono text-muted mb-2">LOCAL DEV DEMO ACCOUNTS (password123)</div>
+            <div class="flex-wrap">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="fill('nimbus@freelancehub.dev')">Company</button>
+              <button type="button" class="btn btn-secondary btn-sm" (click)="fill('aiko@freelancehub.dev')">Aiko (Dev)</button>
+              <button type="button" class="btn btn-secondary btn-sm" (click)="fill('diego@freelancehub.dev')">Diego (Dev)</button>
+              <button type="button" class="btn btn-secondary btn-sm" (click)="fill('admin@freelancehub.dev')">Admin</button>
+            </div>
           </div>
-        </div>
+        }
 
         <p class="text-center text-secondary text-sm mt-4">
           New to FreelanceHub? <a routerLink="/register" class="text-cyan fw-600">Create an account</a>
@@ -60,7 +63,10 @@ import { ToastService } from '../../core/services/toast.service';
       .auth-card {
         width: 100%;
         max-width: 440px;
-        padding: 30px;
+        padding: var(--space-8);
+      }
+      @media (max-width: 520px) {
+        .auth-card { padding: var(--space-5); }
       }
       .auth-form {
         display: flex;
@@ -84,6 +90,7 @@ export class LoginComponent {
   private readonly toast = inject(ToastService);
   private readonly notifications = inject(NotificationService);
 
+  readonly isProduction = environment.production;
   readonly loading = signal(false);
 
   readonly form = this.fb.nonNullable.group({

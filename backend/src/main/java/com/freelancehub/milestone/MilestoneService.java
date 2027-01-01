@@ -25,7 +25,9 @@ public class MilestoneService {
   private final NotificationService notificationService;
 
   @Transactional(readOnly = true)
-  public List<MilestoneResponse> byProject(Long projectId) {
+  public List<MilestoneResponse> byProject(User requester, Long projectId) {
+    Project project = projectRepository.findById(projectId).orElseThrow(() -> ApiException.notFound("Project not found"));
+    projectAccess.requireParticipantOrAdmin(project, requester);
     return milestoneRepository.findByProjectIdOrderByOrderIndexAsc(projectId).stream().map(this::toResponse).toList();
   }
 
@@ -33,6 +35,9 @@ public class MilestoneService {
   public MilestoneResponse create(User requester, Long projectId, MilestoneRequest req) {
     Project project = projectRepository.findById(projectId).orElseThrow(() -> ApiException.notFound("Project not found"));
     projectAccess.requireOwnerOrAdmin(project, requester);
+    if (projectAccess.acceptedFreelancer(project).isEmpty()) {
+      throw ApiException.badRequest("Accept a bid before adding milestones");
+    }
     Milestone m = new Milestone();
     m.setProject(project);
     m.setTitle(req.title());
@@ -46,9 +51,15 @@ public class MilestoneService {
   @Transactional
   public MilestoneResponse updateStatus(User requester, Long id, MilestoneStatus status) {
     Milestone m = getEntity(id);
-    // the hired freelancer may only mark work as started; every other change belongs to the owner
-    if (!(status == MilestoneStatus.IN_PROGRESS && projectAccess.isAcceptedFreelancer(m.getProject(), requester))) {
+    MilestoneStatus current = m.getStatus();
+    boolean startingWork = status == MilestoneStatus.IN_PROGRESS && current == MilestoneStatus.PENDING
+        && projectAccess.isAcceptedFreelancer(m.getProject(), requester);
+    if (!startingWork) {
       projectAccess.requireOwnerOrAdmin(m.getProject(), requester);
+      boolean review = status == MilestoneStatus.APPROVED || status == MilestoneStatus.REJECTED;
+      if (!review || current != MilestoneStatus.SUBMITTED) {
+        throw ApiException.badRequest("Only submitted milestones can be approved or rejected");
+      }
     }
     m.setStatus(status);
     m = milestoneRepository.save(m);
@@ -68,6 +79,9 @@ public class MilestoneService {
     Milestone m = getEntity(id);
     if (!projectAccess.isAcceptedFreelancer(m.getProject(), requester)) {
       throw ApiException.forbidden("Only the hired freelancer can submit this milestone");
+    }
+    if (m.getStatus() == MilestoneStatus.SUBMITTED || m.getStatus() == MilestoneStatus.APPROVED) {
+      throw ApiException.badRequest("This milestone is already submitted or approved");
     }
     m.setStatus(MilestoneStatus.SUBMITTED);
     m.setSubmissionNote(note);

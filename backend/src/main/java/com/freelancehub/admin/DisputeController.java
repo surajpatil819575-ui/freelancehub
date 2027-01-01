@@ -30,6 +30,14 @@ public class DisputeController {
     User user = currentUser.get();
     projectAccess.requireParticipantOrAdmin(project, user);
 
+    ProjectStatus current = project.getStatus();
+    boolean inProgress = current == ProjectStatus.AWARDED
+        || current == ProjectStatus.IN_PROGRESS
+        || current == ProjectStatus.COMPLETED;
+    if (!inProgress || projectAccess.acceptedFreelancer(project).isEmpty()) {
+      throw ApiException.badRequest("Disputes can only be raised on projects in progress");
+    }
+
     Dispute dispute = new Dispute();
     dispute.setProject(project);
     dispute.setRaisedBy(user);

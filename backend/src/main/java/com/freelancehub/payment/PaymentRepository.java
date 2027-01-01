@@ -8,4 +8,5 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
   List<Payment> findByProjectId(Long projectId);
   List<Payment> findByCompanyId(Long companyId);
   List<Payment> findByFreelancerId(Long freelancerId);
+  boolean existsByMilestoneIdAndStatusNot(Long milestoneId, PaymentStatus status);
 }

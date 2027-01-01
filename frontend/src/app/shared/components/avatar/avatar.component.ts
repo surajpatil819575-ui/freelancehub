@@ -18,11 +18,11 @@ import { Component, Input } from '@angular/core';
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: 12px;
+        border-radius: var(--radius-lg);
         font-family: 'Plus Jakarta Sans', sans-serif;
         font-weight: 700;
         color: #ffffff;
-        background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+        background: var(--brand-primary);
         flex-shrink: 0;
         user-select: none;
       }

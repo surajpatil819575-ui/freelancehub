@@ -14,6 +14,10 @@ export class ProjectService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/projects`;
 
+  mine(): Observable<ProjectResponse[]> {
+    return this.http.get<ProjectResponse[]>(`${this.baseUrl}/mine`);
+  }
+
   search(filters: ProjectFilters = {}): Observable<ProjectResponse[]> {
     let params = new HttpParams();
     if (filters.status) params = params.set('status', filters.status);

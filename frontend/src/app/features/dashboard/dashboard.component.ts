@@ -15,12 +15,13 @@ import { ConversationResponse } from '../../core/models/comms.model';
 import { AnalyticsResponse } from '../../core/models/admin.model';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
 import { AvatarComponent } from '../../shared/components/avatar/avatar.component';
+import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, CurrencyPipe, DecimalPipe, StatusBadgeComponent, AvatarComponent, TimeAgoPipe],
+  imports: [RouterLink, CurrencyPipe, DecimalPipe, StatusBadgeComponent, AvatarComponent, EmptyStateComponent, TimeAgoPipe],
   template: `
     <div class="page-container">
       <div class="page-header">
@@ -32,7 +33,7 @@ import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
           <h1 class="page-title">Welcome back, {{ user()?.name }}</h1>
           <p class="page-subtitle">
             @if (auth.isCompany()) {
-              Manage active briefs, score incoming bids, and govern milestone escrow.
+              Manage active briefs, score incoming bids, and track milestone escrow (demo).
             } @else if (auth.isFreelancer()) {
               Discover open engineering briefs, track proposals, and submit milestones.
             } @else {
@@ -62,7 +63,7 @@ import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
             <span class="kpi-meta text-xs text-secondary">{{ analytics()!.completedProjects }} completed projects</span>
           </div>
           <div class="bento-card kpi-card">
-            <span class="kpi-label font-mono">ESCROW HELD</span>
+            <span class="kpi-label font-mono">ESCROW (DEMO) HELD</span>
             <div class="kpi-value font-mono text-cyan">{{ analytics()!.escrowHeld | currency:'USD':'symbol':'1.0-0' }}</div>
             <span class="kpi-meta text-xs text-secondary">{{ analytics()!.openProjects }} open projects</span>
           </div>
@@ -90,7 +91,7 @@ import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
             <span class="kpi-meta text-xs text-secondary">{{ auth.isCompany() ? 'across posted briefs' : acceptedBidCount() + ' accepted' }}</span>
           </div>
           <div class="bento-card kpi-card">
-            <span class="kpi-label font-mono">{{ auth.isCompany() ? 'ESCROW HELD' : 'EARNED (RELEASED)' }}</span>
+            <span class="kpi-label font-mono">{{ auth.isCompany() ? 'ESCROW (DEMO) HELD' : 'EARNED (DEMO)' }}</span>
             <div class="kpi-value font-mono text-mint">{{ primaryPaymentTotal() | currency:'USD':'symbol':'1.0-0' }}</div>
             <span class="kpi-meta text-xs text-secondary">{{ payments().length }} ledger entries</span>
           </div>
@@ -111,14 +112,21 @@ import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
           </div>
 
           @if (loading()) {
-            <div class="skeleton" style="height: 180px;"></div>
+            <div class="stack-col">
+              <div class="skeleton" style="height: 64px;"></div>
+              <div class="skeleton" style="height: 64px;"></div>
+              <div class="skeleton" style="height: 64px;"></div>
+            </div>
           } @else if (projects().length === 0) {
-            <p class="text-secondary text-sm">
-              No projects found yet.
+            <app-empty-state
+              glyph="[]"
+              title="No projects found yet"
+              [description]="auth.isCompany() ? 'Post your first project brief to start receiving bids.' : 'Check back soon for new open briefs.'"
+            >
               @if (auth.isCompany()) {
-                <a routerLink="/projects/new" class="text-cyan fw-600">Post your first project →</a>
+                <a routerLink="/projects/new" class="btn btn-primary btn-sm">+ Post your first project</a>
               }
-            </p>
+            </app-empty-state>
           } @else {
             <div class="stack-list">
               @for (p of projects().slice(0, 5); track p.id) {
@@ -150,7 +158,7 @@ import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
                 <a routerLink="/my-bids" class="text-cyan text-sm fw-600">Manage →</a>
               </div>
               @if (myBids().length === 0) {
-                <p class="text-secondary text-sm">You haven't placed any bids yet. Explore open projects to submit a proposal.</p>
+                <app-empty-state glyph="$" title="No bids yet" description="Explore open projects to submit your first proposal." />
               } @else {
                 <div class="stack-list">
                   @for (b of myBids().slice(0, 4); track b.id) {
@@ -173,7 +181,7 @@ import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
               <a routerLink="/messages" class="text-cyan text-sm fw-600">Inbox →</a>
             </div>
             @if (conversations().length === 0) {
-              <p class="text-secondary text-sm">No conversations yet. Start chatting from any project or talent profile.</p>
+              <app-empty-state glyph="msg" title="No conversations yet" description="Start chatting from any project or talent profile." />
             } @else {
               <div class="stack-list">
                 @for (c of conversations().slice(0, 4); track c.id) {
@@ -218,7 +226,12 @@ import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
         transition: border-color 0.15s ease;
       }
       .list-row:hover { border-color: var(--border-strong); }
+      .row-main { min-width: 0; }
       .row-right { text-align: right; flex-shrink: 0; }
+      @media (max-width: 560px) {
+        .list-row { flex-direction: column; align-items: flex-start; }
+        .row-right { text-align: left; }
+      }
     `,
   ],
 })

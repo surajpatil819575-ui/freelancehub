@@ -29,6 +29,17 @@ export const routes: Routes = [
         loadComponent: () => import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
       },
       {
+        path: 'in-progress',
+        canActivate: [authGuard],
+        loadComponent: () => import('./features/projects/in-progress.component').then((m) => m.InProgressComponent),
+      },
+      {
+        path: 'in-progress/:id',
+        canActivate: [authGuard],
+        data: { workspace: true },
+        loadComponent: () => import('./features/projects/project-detail.component').then((m) => m.ProjectDetailComponent),
+      },
+      {
         path: 'projects',
         canActivate: [authGuard],
         loadComponent: () => import('./features/projects/projects-list.component').then((m) => m.ProjectsListComponent),
