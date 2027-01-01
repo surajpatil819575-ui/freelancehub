@@ -46,6 +46,9 @@ public class PaymentService {
     if (milestone != null && !milestone.getProject().getId().equals(project.getId())) {
       throw ApiException.badRequest("Milestone does not belong to this project");
     }
+    if (milestone != null && paymentRepository.existsByMilestoneIdAndStatusNot(milestone.getId(), PaymentStatus.REFUNDED)) {
+      throw ApiException.badRequest("This milestone is already funded");
+    }
     Payment payment = new Payment();
     payment.setProject(project);
     payment.setMilestone(milestone);
