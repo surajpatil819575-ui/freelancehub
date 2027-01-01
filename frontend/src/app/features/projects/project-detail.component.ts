@@ -443,9 +443,17 @@ type DetailTab = 'bids' | 'scores' | 'milestones' | 'escrow' | 'reviews';
                           <td>
                             @if ((isOwner() || auth.isAdmin()) && pay.status === 'HELD_IN_ESCROW') {
                               <div class="flex-wrap">
-                                <button class="btn btn-mint btn-sm" (click)="releasePayment(pay.id)">Release</button>
+                                <button
+                                  class="btn btn-mint btn-sm"
+                                  [disabled]="!canReleasePayment(pay)"
+                                  [title]="!canReleasePayment(pay) ? 'Approve the milestone before releasing payment' : ''"
+                                  (click)="releasePayment(pay.id)"
+                                >Release</button>
                                 <button class="btn btn-danger btn-sm" (click)="refundPayment(pay.id)">Refund</button>
                               </div>
+                              @if (!canReleasePayment(pay)) {
+                                <div class="text-xs text-amber mt-1">Approve the milestone before releasing payment</div>
+                              }
                             } @else {
                               <span class="text-xs text-muted font-mono">—</span>
                             }
@@ -845,6 +853,9 @@ export class ProjectDetailComponent implements OnInit {
     this.milestoneService.updateStatus(id, status).subscribe(() => {
       this.toast.success('Milestone Updated', status);
       this.loadMilestones(this.project()!.id);
+      if (status === 'APPROVED') {
+        this.loadPayments(this.project()!.id);
+      }
     });
   }
 
@@ -886,9 +897,13 @@ export class ProjectDetailComponent implements OnInit {
       });
   }
 
+  canReleasePayment(pay: PaymentResponse): boolean {
+    return !pay.milestoneId || pay.milestoneStatus === 'APPROVED';
+  }
+
   releasePayment(id: number): void {
     this.paymentService.release(id).subscribe(() => {
-      this.toast.success('Payment Released', 'Funds transferred to developer.');
+      this.toast.success('Payment Released', 'Payment marked as released (demo).');
       this.loadPayments(this.project()!.id);
     });
   }

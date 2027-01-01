@@ -34,6 +34,7 @@ export interface PaymentResponse {
   id: number;
   projectId: number;
   milestoneId?: number | null;
+  milestoneStatus?: MilestoneStatus | null;
   companyId: number;
   freelancerId: number;
   amount: number;
