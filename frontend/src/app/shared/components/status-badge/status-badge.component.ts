@@ -33,27 +33,27 @@ import { Component, Input } from '@angular/core';
       .badge-mint {
         background: var(--accent-mint-soft);
         color: var(--accent-mint);
-        border-color: rgba(16, 185, 129, 0.28);
+        border-color: var(--accent-mint-border);
       }
       .badge-cyan {
         background: var(--accent-cyan-soft);
         color: var(--accent-cyan);
-        border-color: rgba(34, 211, 238, 0.28);
+        border-color: var(--accent-cyan-border);
       }
       .badge-indigo {
         background: var(--brand-primary-soft);
         color: var(--brand-primary-hover);
-        border-color: rgba(99, 102, 241, 0.28);
+        border-color: var(--brand-primary-border);
       }
       .badge-amber {
         background: var(--accent-amber-soft);
         color: var(--accent-amber);
-        border-color: rgba(245, 158, 11, 0.28);
+        border-color: var(--accent-amber-border);
       }
       .badge-rose {
         background: var(--accent-rose-soft);
         color: var(--accent-rose);
-        border-color: rgba(244, 63, 94, 0.28);
+        border-color: var(--accent-rose-border);
       }
       .badge-neutral {
         background: var(--bg-surface-hover);
