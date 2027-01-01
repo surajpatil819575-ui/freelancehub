@@ -26,7 +26,13 @@ import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
         <!-- Left Conversations List -->
         <aside class="chat-sidebar">
           <div class="sidebar-head font-mono text-xs text-muted">CONVERSATIONS ({{ conversations().length }})</div>
-          @if (conversations().length === 0) {
+          @if (loadingConversations()) {
+            <div class="p-4 stack-col">
+              <div class="skeleton" style="height: 52px;"></div>
+              <div class="skeleton" style="height: 52px;"></div>
+              <div class="skeleton" style="height: 52px;"></div>
+            </div>
+          } @else if (conversations().length === 0) {
             <div class="p-4 text-sm text-secondary">No threads yet.</div>
           } @else {
             @for (c of conversations(); track c.id) {
@@ -71,7 +77,12 @@ import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
             </div>
 
             <div class="thread-body">
-              @if (messages().length === 0) {
+              @if (loadingMessages()) {
+                <div class="stack-col">
+                  <div class="skeleton" style="height: 44px; width: 65%;"></div>
+                  <div class="skeleton" style="height: 44px; width: 55%; align-self: flex-end;"></div>
+                </div>
+              } @else if (messages().length === 0) {
                 <p class="text-secondary text-sm text-center mt-6">Say hello to start collaborating!</p>
               }
               @for (m of messages(); track m.id) {
@@ -128,7 +139,11 @@ import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
         overflow: hidden;
         min-height: 540px;
       }
-      @media (max-width: 820px) { .chat-shell { grid-template-columns: 1fr; } }
+      @media (max-width: 820px) {
+        .chat-shell { grid-template-columns: 1fr; }
+        .chat-sidebar { border-right: none; border-bottom: 1px solid var(--border-subtle); max-height: 240px; }
+        .chat-thread { height: 460px; }
+      }
       .chat-sidebar {
         border-right: 1px solid var(--border-subtle);
         background: var(--bg-elevated);
@@ -204,6 +219,8 @@ export class MessagesInboxComponent implements OnInit, OnDestroy {
   readonly conversations = signal<ConversationResponse[]>([]);
   readonly selectedConv = signal<ConversationResponse | null>(null);
   readonly messages = signal<MessageResponse[]>([]);
+  readonly loadingConversations = signal(true);
+  readonly loadingMessages = signal(false);
   readonly newConvOpen = signal(false);
 
   draft = '';
@@ -225,25 +242,35 @@ export class MessagesInboxComponent implements OnInit, OnDestroy {
 
   loadConversations(): void {
     const convParam = Number(this.route.snapshot.queryParamMap.get('conv'));
-    this.chatService.list().subscribe((list) => {
-      this.conversations.set(list);
-      const match = convParam ? list.find((c) => c.id === convParam) : list[0];
-      if (match) this.selectConversation(match);
+    this.loadingConversations.set(true);
+    this.chatService.list().subscribe({
+      next: (list) => {
+        this.conversations.set(list);
+        this.loadingConversations.set(false);
+        const match = convParam ? list.find((c) => c.id === convParam) : list[0];
+        if (match) this.selectConversation(match);
+      },
+      error: () => this.loadingConversations.set(false),
     });
   }
 
   selectConversation(c: ConversationResponse): void {
     this.selectedConv.set(c);
+    this.loadingMessages.set(true);
     this.loadMessages(c.id, true);
   }
 
   loadMessages(convId: number, markRead = true): void {
-    this.chatService.messages(convId).subscribe((msgs) => {
-      this.messages.set(msgs);
-      if (markRead) {
-        this.chatService.markRead(convId).subscribe({ error: () => {} });
-        this.conversations.update((list) => list.map((c) => (c.id === convId ? { ...c, unreadCount: 0 } : c)));
-      }
+    this.chatService.messages(convId).subscribe({
+      next: (msgs) => {
+        this.messages.set(msgs);
+        this.loadingMessages.set(false);
+        if (markRead) {
+          this.chatService.markRead(convId).subscribe({ error: () => {} });
+          this.conversations.update((list) => list.map((c) => (c.id === convId ? { ...c, unreadCount: 0 } : c)));
+        }
+      },
+      error: () => this.loadingMessages.set(false),
     });
   }
 

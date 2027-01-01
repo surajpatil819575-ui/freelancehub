@@ -16,14 +16,14 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
     <div class="page-container">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Escrow &amp; Payments Ledger</h1>
-          <p class="page-subtitle">Transparent milestone escrow deposits, releases, and refunds.</p>
+          <h1 class="page-title">Escrow (demo) &amp; Payments Ledger</h1>
+          <p class="page-subtitle">Simulated milestone escrow (demo) deposits, releases, and refunds. No real money is moved.</p>
         </div>
       </div>
 
       <div class="grid-3 mb-4">
         <div class="bento-card">
-          <span class="font-mono text-xs text-muted">HELD IN ESCROW</span>
+          <span class="font-mono text-xs text-muted">HELD IN ESCROW (DEMO)</span>
           <div class="font-mono fw-700 text-cyan mt-1" style="font-size: 1.75rem;">{{ heldTotal() | currency }}</div>
         </div>
         <div class="bento-card">
@@ -41,8 +41,8 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
       } @else if (payments().length === 0) {
         <app-empty-state
           glyph="$"
-          title="No escrow transactions yet"
-          description="Fund milestone escrow inside an awarded project to see ledger entries here."
+          title="No escrow (demo) transactions yet"
+          description="Simulate funding milestone escrow (demo) inside an awarded project to see ledger entries here."
         />
       } @else {
         <div class="table-wrap">
